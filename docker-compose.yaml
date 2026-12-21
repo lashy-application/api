@@ -1,0 +1,41 @@
+# Local dev services: PostgreSQL + Redis
+# Start: docker compose up -d   Stop: docker compose down
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: lashy-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lashy
+      POSTGRES_PASSWORD: lashy
+      POSTGRES_DB: lashy
+    ports:
+      - '5432:5432'
+    volumes:
+      # Postgres 18+ keeps data under /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lashy -d lashy']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    container_name: lashy-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+# Named volumes keep data between container restarts
+volumes:
+  postgres-data:
+  redis-data:
